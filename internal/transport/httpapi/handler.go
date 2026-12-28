@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -47,6 +48,7 @@ func (h *Handler) createMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	item, err := h.service.Create(r.Context(), in)
+	fmt.Println(item, err)
 	if err != nil {
 		if errors.Is(err, monitor.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, "invalid_monitor")
