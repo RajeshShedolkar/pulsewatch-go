@@ -31,7 +31,7 @@ func main() {
 
 	server := &http.Server{
 		Addr: cfg.HTTPAddr,
-		Handler: handler.Routes(),
+		Handler: httpapi.LoggingMiddleware(handler.Routes()),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
