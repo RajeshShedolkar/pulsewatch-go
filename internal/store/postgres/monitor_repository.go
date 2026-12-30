@@ -2,9 +2,10 @@ package postgres
 
 import (
 	"context"
-
 	"github.com/example/pulsewatch/internal/monitor"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"errors"
+    "github.com/jackc/pgx/v5"
 )
 
 type MonitorRepository struct {
@@ -54,7 +55,16 @@ func (r *MonitorRepository) Get(ctx context.Context, id int64) (monitor.Monitor,
 		SELECT id, name, url, interval_seconds, enabled, status, created_at
 		FROM monitors WHERE id = $1
 	`, id).Scan(&m.ID, &m.Name, &m.URL, &m.Interval, &m.Enabled, &m.Status, &m.CreatedAt)
-	return m, err
+	
+	// fmt.Println(err, reflect.TypeOf(err), pgx.ErrNoRow, reflect.TypeOf(pgx.ErrNoRow))
+	if errors.Is(err, pgx.ErrNoRows){
+		return monitor.Monitor{}, monitor.ErrRowNotFound
+	}
+	if err != nil {
+        return monitor.Monitor{}, err
+    }
+
+    return m, nil
 }
 
 func (r *MonitorRepository) Delete(ctx context.Context, id int64) error {

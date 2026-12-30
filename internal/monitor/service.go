@@ -8,6 +8,7 @@ import (
 )
 
 var ErrInvalidInput = errors.New("invalid monitor input")
+var ErrRowNotFound = errors.New("Record does not exist")
 
 type Service struct {
 	repo Repository
