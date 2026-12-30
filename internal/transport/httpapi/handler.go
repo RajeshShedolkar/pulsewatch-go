@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"reflect"
 
 	"github.com/example/pulsewatch/internal/monitor"
 )
@@ -67,7 +68,13 @@ func (h *Handler) getMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	item, err := h.service.Get(r.Context(), id)
+	fmt.Println("Row not found", item, err, reflect.TypeOf(item.ID))
+	
 	if err != nil {
+		if item.ID==0 {
+			writeError(w, http.StatusNotFound, "Monitor does not exist")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "internal_error")
 		return
 	}
