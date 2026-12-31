@@ -3,11 +3,10 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"reflect"
 	"strconv"
-
+	"log"
 	"github.com/example/pulsewatch/internal/monitor"
 )
 
@@ -49,7 +48,6 @@ func (h *Handler) createMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	item, err := h.service.Create(r.Context(), in)
-	fmt.Println(item, err)
 	if err != nil {
 		if errors.Is(err, monitor.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, "invalid_monitor")
@@ -68,13 +66,14 @@ func (h *Handler) getMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	item, err := h.service.Get(r.Context(), id)
-	fmt.Println("Row not found", item, err, reflect.TypeOf(item.ID))
+	log.Println("Row not found", item, err, reflect.TypeOf(item.ID))
 	
 	if err != nil {
 		if errors.Is(err, monitor.ErrRowNotFound) {
 			writeError(w, http.StatusNotFound, "Monitor does not exist")
 			return
 		}
+		log.Printf("get monitor failed: %v", err)
 		writeError(w, http.StatusInternalServerError, "internal_error")
 		return
 	}
